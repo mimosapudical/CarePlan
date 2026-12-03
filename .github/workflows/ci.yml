@@ -176,7 +176,16 @@ jobs:
         run: docker compose build
 
       - name: Start PostgreSQL, Django, and Spring
-        run: docker compose up -d postgres web spring-careplan-api
+        run: |
+          docker compose up -d postgres redis
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T postgres pg_isready -h 127.0.0.1 -U careplan -d careplan; then
+              docker compose up -d web spring-careplan-api
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Wait for both APIs
         run: |

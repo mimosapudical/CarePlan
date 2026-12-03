@@ -1,0 +1,10 @@
+2026-12-03T21:03:52.4403783Z Traceback (most recent call last):
+2026-12-03T21:03:52.4413484Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 208, in <module>
+2026-12-03T21:03:52.4414599Z     main()
+2026-12-03T21:03:52.4415466Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 97, in main
+2026-12-03T21:03:52.4416673Z     ready(django + "/api/ops/care-plans/")
+2026-12-03T21:03:52.4417762Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 91, in ready
+2026-12-03T21:03:52.4418858Z     raise RuntimeError("Readiness deadline exceeded")
+2026-12-03T21:03:52.4419561Z RuntimeError: Readiness deadline exceeded
+2026-12-03T21:03:52.4720086Z ##[error]Process completed with exit code 1.
+2026-12-03T21:03:52.4781733Z ##[group]Run actions/upload-artifact@v4

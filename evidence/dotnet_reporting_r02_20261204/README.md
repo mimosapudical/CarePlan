@@ -1,0 +1,9 @@
+# Reporting r02 acceptance evidence
+
+r01 is an immutable record of the first implementation and its local limitations. This round publishes only the authorized reporting feature branch, exercises the original CI jobs and independent reporting job on GitHub-hosted runners, and preserves every original assertion and all 50 reporting tests.
+
+`baseline.json` fingerprints the r01 evidence and reporting source trees and records the separate local Langfuse branch. Failure excerpts and attempt artifacts retain the initial remote failures. The fixes are limited to test-environment Docker API compatibility, database-ready startup, and dynamic-port rediscovery after reporting restart. No Docker socket is mounted into another container: the hosted JVM uses the runner's Docker client directly and Ryuk is explicitly disabled.
+
+The authoritative final SHA, actual workflow/job/artifact URLs, conclusions, counts and acceptance checklist are exported after the final remote runs to `final_acceptance.json` and `final_report.md`. These generated files and downloaded final artifacts under `remote/` are intentionally ignored so their provenance can reference the exact final commit without creating another self-referential evidence commit. They are available in the delivered workspace. GitHub Actions artifacts provide an independent remote record, labeled with the tested SHA.
+
+The reporting workflow separates fixed-clock test artifacts from live-clock `full_stack/` artifacts. Smoke results include the tested GitHub SHA, unique disposable project, unchanged-row hashes and original detail/status/ops parity during running, stopped, restarted, database-unavailable and recovered phases. Only synthetic records are used. Credentials are not included in artifacts. Scoped cleanup is checked even on failure.

@@ -1,0 +1,10 @@
+{
+  "project": "careplan-reporting-smoke-d5cf6c5f82ef",
+  "checks": {
+    "live_contract_json_xml_and_oracle": true,
+    "database_privileges": true,
+    "original_api_parity_and_unchanged_rows": true
+  },
+  "success": false,
+  "cleanup": true
+}

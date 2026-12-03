@@ -74,6 +74,8 @@ Run `python scripts/smoke_dotnet_reporting_r01.py` (add `--docker-wsl` for Windo
 
 The independent `Operational reporting verification` workflow supports manual dispatch and the named feature-branch push, without changing existing CI jobs. It runs real PostgreSQL tests and the full smoke, uploads sanitized evidence, and retains the smoke cleanup on failure. Actual run status and verification limitations belong in the evidence report.
 
+The r02 acceptance round stores new evidence under `evidence/dotnet_reporting_r02_20261204`, preserving r01. The original regression workflow also targets this one feature branch. Its Spring test JVM requests Docker API 1.44 because the hosted daemon rejects the legacy client's default API 1.32; Ryuk is disabled to prevent a Docker-socket mount into another container. All existing Maven tests and Django/Spring parity assertions remain unchanged. Disposable smoke startup waits for PostgreSQL health; after reporting restart it rediscovers the ephemeral port and validates the report again. The r02 final acceptance manifest contains the exact tested commit and remote run URLs.
+
 ## Version references
 
 - [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)

@@ -23,3 +23,6 @@ test.sqlite3
 
 spring-careplan-api/target/
 evidence/dotnet_reporting_r01_20261204/final_commit.json
+evidence/dotnet_reporting_r02_20261204/remote/
+evidence/dotnet_reporting_r02_20261204/final_acceptance.json
+evidence/dotnet_reporting_r02_20261204/final_report.md

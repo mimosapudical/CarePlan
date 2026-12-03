@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--docker-wsl", action="store_true")
-    parser.add_argument("--evidence-dir", type=Path, default=ROOT / "evidence/dotnet_reporting_r01_20261204")
+    parser.add_argument("--evidence-dir", type=Path, default=ROOT / "evidence/dotnet_reporting_r02_20261204/full_stack")
     args = parser.parse_args()
     evidence = args.evidence_dir.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
@@ -58,12 +58,14 @@ def main():
                   "POSTGRES_HOST": "postgres", "POSTGRES_PORT": "5432", "REDIS_URL": "redis://redis:6379/0",
                   "CAREPLAN_REPORTING_DISPOSABLE": "1"}
         config = {"services": {
-            "postgres": {"image": "postgres:16-alpine", "environment": {"POSTGRES_DB": "careplan", "POSTGRES_PASSWORD": password}},
+            "postgres": {"image": "postgres:16-alpine", "environment": {"POSTGRES_DB": "careplan", "POSTGRES_PASSWORD": password},
+                         "healthcheck": {"test": ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d careplan"],
+                                         "interval": "2s", "timeout": "3s", "retries": 60}},
             "redis": {"image": "redis:7-alpine"},
             "web": {"build": {"context": docker_path(ROOT)}, "environment": common,
-                    "ports": ["127.0.0.1::8000"], "depends_on": ["postgres", "redis"]},
+                    "ports": ["127.0.0.1::8000"], "depends_on": {"postgres": {"condition": "service_healthy"}, "redis": {"condition": "service_started"}}},
             "spring": {"build": {"context": docker_path(ROOT / "spring-careplan-api")}, "environment": common,
-                       "ports": ["127.0.0.1::8080"], "depends_on": ["postgres"], "restart": "on-failure"},
+                       "ports": ["127.0.0.1::8080"], "depends_on": {"postgres": {"condition": "service_healthy"}}, "restart": "on-failure"},
             "reporting": {"build": {"context": docker_path(ROOT / "dotnet-careplan-reporting")},
                           "environment": {"Reporting__ApiKey": key, "Reporting__ConnectionString":
                               "Host=postgres;Database=careplan;Username=careplan_reporting;Password=" + reader_password},
@@ -96,7 +98,17 @@ def main():
         try:
             for service in ("reporting", "spring", "web"):
                 phase("build_" + service)
-                compose("build", service)
+                for attempt in range(3):
+                    try:
+                        compose("build", service)
+                        break
+                    except RuntimeError:
+                        diagnostic = (evidence / "docker_failure.log").read_text(encoding="utf-8")
+                        if "429" not in diagnostic or attempt == 2:
+                            raise
+                        result.setdefault("build_rate_limit_retries", []).append({"service": service, "attempt": attempt + 1})
+                        print("Build registry returned HTTP 429; bounded backoff before retry", flush=True)
+                        time.sleep(20 * (attempt + 1))
             phase("start_original_services")
             compose("up", "-d", "postgres", "redis", "web", "spring")
             django, spring = url("web", 8000), url("spring", 8080)
@@ -214,6 +226,16 @@ print(json.dumps({'approved_select': True, 'forbidden_operations_denied': len(sq
             result["checks"]["sanitized_logs"] = True
             result["success"] = True
             phase("passed")
+        except BaseException as error:
+            result["failure_type"] = type(error).__name__
+            try:
+                diagnostic = compose("logs", "--no-color", "--tail", "150", "web", "spring", "reporting")
+                for secret in (password, reader_password, key, SENTINEL):
+                    diagnostic = diagnostic.replace(secret, "[redacted]")
+                (evidence / "service_failure.log").write_text(diagnostic, encoding="utf-8")
+            except Exception:
+                pass  # Preserve the original failure even if diagnostics are unavailable.
+            raise
         finally:
             # The unique project has no external volumes. This never targets the user's default project.
             try:

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "from": "2026-12-01T00:00:00.000000Z",
+  "to": "2026-12-02T00:00:00.000000Z",
+  "generated_at": "2026-12-03T21:02:10.805900Z",
+  "stale_minutes": 30,
+  "total_jobs": 5,
+  "pending_jobs": 2,
+  "processing_jobs": 1,
+  "completed_jobs": 1,
+  "failed_jobs": 1,
+  "stale_jobs": 3,
+  "jobs_with_manual_retries": 2,
+  "manual_retry_requests_total": 3
+}
