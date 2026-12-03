@@ -39,7 +39,7 @@ class Command(BaseCommand):
 
     def _process_one(self, careplan_id: str) -> None:
         try:
-            record = run_care_plan_generation_once(careplan_id)
+            record = run_care_plan_generation_once(careplan_id, execution_backend="legacy_redis")
         except CarePlan.DoesNotExist:
             logger.error("process_careplan_queue: care plan not found id=%s", careplan_id)
             self.stderr.write(self.style.ERROR(f"Care plan not found: {careplan_id}"))

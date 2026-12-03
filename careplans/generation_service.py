@@ -26,21 +26,18 @@ def run_care_plan_generation_once(careplan_id: str, *, automatic_retry: int | No
     logger.info("run_care_plan_generation_once: processing careplan_id=%s", careplan_id)
 
     with workflow_observation(careplan_id=str(record.id), backend=execution_backend, automatic_retry=automatic_retry, manual_retry_count=record.manual_retry_count) as observation:
-      try:
-        care_plan = generate_care_plan(record.payload, observation=observation)
-      except Exception as exc:
-        logger.exception(
-            "run_care_plan_generation_once: generation failed careplan_id=%s",
-            careplan_id,
-        )
-        record.error = str(exc)
-        record.save(update_fields=["error", "updated_at"])
-        raise
+        try:
+            care_plan = generate_care_plan(record.payload, observation=observation)
+        except Exception as exc:
+            logger.exception("run_care_plan_generation_once: generation failed careplan_id=%s", careplan_id)
+            record.error = str(exc)
+            record.save(update_fields=["error", "updated_at"])
+            raise
 
-    _append_status(record, CarePlan.STATUS_COMPLETED)
-    record.care_plan = care_plan
-    record.error = None
-    record.save(update_fields=["status", "history", "care_plan", "error", "updated_at"])
+        _append_status(record, CarePlan.STATUS_COMPLETED)
+        record.care_plan = care_plan
+        record.error = None
+        record.save(update_fields=["status", "history", "care_plan", "error", "updated_at"])
     logger.info("run_care_plan_generation_once: completed careplan_id=%s", careplan_id)
     return record
 

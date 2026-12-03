@@ -15,6 +15,7 @@ def _call(fn):
     except Exception:
         logger.warning("careplan_observability: SDK operation failed")
         return None
+_safe_sdk_call = _call
 def get_observability_client() -> Any | None:
     global _client, _pid, _attempted
     if _pid != os.getpid(): _client, _pid, _attempted = None, os.getpid(), False
@@ -50,7 +51,7 @@ def workflow_observation(*, careplan_id: str, backend: str, automatic_retry: int
     else: observation.update(metadata={"outcome":"succeeded","duration_ms":round((time.monotonic()-started)*1000,3)})
     finally: observation.end()
 @contextmanager
-def generation_observation(parent: SafeObservation | None, *, model: str) -> Iterator[SafeObservation]:
+def generation_observation(parent: SafeObservation | None, *, model: str, temperature: float = .2) -> Iterator[SafeObservation]:
     observation=(parent or SafeObservation()).generation(model); started=time.monotonic()
     try: yield observation
     except Exception:
@@ -61,8 +62,8 @@ def extract_gemini_usage(response: Any) -> dict[str,int] | None:
     for target,source in {"input":"prompt_token_count","output":"candidates_token_count","cached_input":"cached_content_token_count","thinking":"thoughts_token_count","total":"total_token_count"}.items():
         if isinstance(value:=getattr(usage,source,None),int) and value>=0: result[target]=value
     return result or None
-def estimate_generation_cost(usage: Mapping[str,int] | None, prices: Mapping[str,Decimal] | None) -> dict[str,float] | None:
+def estimate_generation_cost(usage: Mapping[str,int] | None, prices: Mapping[str,Decimal | str] | None) -> dict[str,float] | None:
     if not usage or not prices:return None
-    return {kind:float(Decimal(usage[kind])*price/Decimal(1000000)) for kind,price in prices.items() if kind in usage} or None
+    return {kind:float(Decimal(usage[kind])*Decimal(str(price))/Decimal(1000000)) for kind,price in prices.items() if kind in usage} or None
 def safe_flush() -> None:
     if (client:=get_observability_client()): _call(client.flush)
