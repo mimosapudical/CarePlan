@@ -36,7 +36,7 @@ jobs:
       POSTGRES_PORT: '5432'
       PGPASSWORD: disposable-ci-owner
       CAREPLAN_REPORTING_DISPOSABLE: '1'
-      REPORTING_EVIDENCE_DIR: ${{ github.workspace }}/evidence/dotnet_reporting_r01_20261204
+      REPORTING_EVIDENCE_DIR: ${{ github.workspace }}/evidence/dotnet_reporting_r02_20261204
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -70,17 +70,12 @@ jobs:
           dotnet build --no-restore -c Release
           dotnet test --no-build -c Release --logger 'trx;LogFileName=reporting.trx'
       - name: Build container and full-stack smoke
-        run: python scripts/smoke_dotnet_reporting_r01.py
+        run: python scripts/smoke_dotnet_reporting_r01.py --evidence-dir "$REPORTING_EVIDENCE_DIR"
       - name: Upload sanitized evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dotnet-reporting-${{ github.sha }}
+          name: dotnet-reporting-r02-${{ github.sha }}
           path: |
             dotnet-careplan-reporting/**/TestResults/*.trx
-            evidence/dotnet_reporting_r01_20261204/aggregate_query.sql
-            evidence/dotnet_reporting_r01_20261204/smoke_results.json
-            evidence/dotnet_reporting_r01_20261204/privilege_checks.json
-            evidence/dotnet_reporting_r01_20261204/report_example.*
-            evidence/dotnet_reporting_r01_20261204/reporting_logs.txt
-            evidence/dotnet_reporting_r01_20261204/docker_failure.log
+            evidence/dotnet_reporting_r02_20261204/**
