@@ -33,7 +33,11 @@ def main():
     project = "careplan-reporting-smoke-" + uuid.uuid4().hex[:12]
     prefix = ["wsl", "--exec", "docker"] if args.docker_wsl else ["docker"]
     password, reader_password, key = (secrets.token_urlsafe(32) for _ in range(3))
-    result = {"project": project, "checks": {}, "success": False}
+    result = {"project": project, "checks": {}, "success": False, "phase": "prepare",
+              "source_commit": os.environ.get("GITHUB_SHA"), "github_run_id": os.environ.get("GITHUB_RUN_ID")}
+    def phase(name):
+        result["phase"] = name
+        print("Reporting smoke: " + name, flush=True)
     def docker_path(path):
         text = str(path.resolve()).replace("\\", "/")
         return "/mnt/" + text[0].lower() + text[2:] if args.docker_wsl else text
@@ -91,11 +95,14 @@ def main():
             raise RuntimeError("Readiness deadline exceeded")
         try:
             for service in ("reporting", "spring", "web"):
+                phase("build_" + service)
                 compose("build", service)
+            phase("start_original_services")
             compose("up", "-d", "postgres", "redis", "web", "spring")
             django, spring = url("web", 8000), url("spring", 8080)
             ready(django + "/api/ops/care-plans/")
             ready(spring + "/actuator/health")
+            phase("migrate_provision_and_seed")
             compose("exec", "-T", "web", "python", "manage.py", "migrate", "--noinput")
             compose("exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "careplan", data="SELECT 1;")
             bootstrap = (ROOT / "scripts/bootstrap_reporting_role.sql").read_text(encoding="utf-8")
@@ -105,6 +112,7 @@ def main():
             compose("exec", "-T", "web", "python", "scripts/reporting_fixture.py")
             snapshot = "from careplans.models import CarePlan; import hashlib; print(hashlib.sha256(repr(list(CarePlan.objects.order_by('id').values())).encode()).hexdigest())"
             before = shell(snapshot).splitlines()[-1]
+            phase("start_reporting_and_validate_contract")
             compose("up", "-d", "reporting")
             reporting = url("reporting", 8080)
             headers = {"X-Reporting-Key": key}
@@ -145,7 +153,7 @@ print(json.dumps({'approved_select': True, 'forbidden_operations_denied': len(sq
             privileges = json.loads(shell(checks_code).splitlines()[-1])
             (evidence / "privilege_checks.json").write_text(json.dumps(privileges, indent=2))
             result["checks"]["database_privileges"] = True
-            def parity():
+            def parity(label):
                 target = "00000000-0000-0000-0000-000000000003"
                 def load(address):
                     code, raw = get(address)
@@ -168,15 +176,25 @@ print(json.dumps({'approved_select': True, 'forbidden_operations_denied': len(sq
                     assert left[field] == right[field], field
                 for field in ("queued_at", "created_at", "updated_at", "last_manual_retry_at"):
                     assert equal_timestamp(left[field], right[field]), field
-            parity()
-            assert shell(snapshot).splitlines()[-1] == before
+                result.setdefault("original_api_checks", []).append({"phase": label,
+                    "django_detail_status_ops": [200, 200, 200], "spring_detail_status_ops": [200, 200, 200],
+                    "full_contract_parity": True})
+            parity("reporting_running")
+            after = shell(snapshot).splitlines()[-1]
+            assert after == before
+            result["row_snapshot"] = {"before_sha256": before, "after_sha256": after, "unchanged": True}
             result["checks"]["original_api_parity_and_unchanged_rows"] = True
+            phase("reporting_stop_restart_isolation")
             compose("stop", "reporting")
-            parity()
+            parity("reporting_stopped")
             compose("start", "reporting")
+            reporting = url("reporting", 8080)
             ready(reporting + "/health/ready", headers)
+            check_live(reporting, key, document)
+            parity("reporting_restarted")
             result["checks"]["reporting_stop_restart_isolation"] = True
             # Disable only the reporting identity; keep the shared DB and both original APIs alive.
+            phase("reporting_database_failure_isolation")
             compose("exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "careplan",
                     data="ALTER ROLE careplan_reporting NOLOGIN; SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename='careplan_reporting';")
             ready(reporting + "/health/live")
@@ -184,15 +202,18 @@ print(json.dumps({'approved_select': True, 'forbidden_operations_denied': len(sq
             code, raw = get(report_url, headers)
             assert code == 503 and json.loads(raw) == {"code": "database_unavailable", "status": 503}
             assert get(reporting + "/health/ready", headers)[0] == 503
-            parity()
+            parity("reporting_database_unavailable")
             compose("exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "careplan", data="ALTER ROLE careplan_reporting LOGIN;")
             ready(reporting + "/health/ready", headers)
+            check_live(reporting, key, document)
+            parity("reporting_database_recovered")
             result["checks"]["database_failure_isolation_and_recovery"] = True
             logs = compose("logs", "--no-color", "reporting")
             assert all(secret not in logs for secret in (SENTINEL, password, reader_password, key))
             (evidence / "reporting_logs.txt").write_text(logs, encoding="utf-8")
             result["checks"]["sanitized_logs"] = True
             result["success"] = True
+            phase("passed")
         finally:
             # The unique project has no external volumes. This never targets the user's default project.
             try:

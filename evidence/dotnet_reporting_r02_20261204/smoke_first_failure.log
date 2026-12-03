@@ -1,0 +1,14 @@
+2026-12-03T21:05:23.4221237Z Traceback (most recent call last):
+2026-12-03T21:05:23.4228394Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 208, in <module>
+2026-12-03T21:05:23.4228984Z     main()
+2026-12-03T21:05:23.4229504Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 177, in main
+2026-12-03T21:05:23.4229933Z     ready(reporting + "/health/ready", headers)
+2026-12-03T21:05:23.4230371Z   File "/home/runner/work/CarePlan/CarePlan/scripts/smoke_dotnet_reporting_r01.py", line 91, in ready
+2026-12-03T21:05:23.4230837Z     raise RuntimeError("Readiness deadline exceeded")
+2026-12-03T21:05:23.4231167Z RuntimeError: Readiness deadline exceeded
+2026-12-03T21:05:23.4532482Z ##[error]Process completed with exit code 1.
+2026-12-03T21:05:23.4591845Z ##[group]Run actions/upload-artifact@v4
+2026-12-03T21:05:23.4592127Z with:
+2026-12-03T21:05:23.4592528Z   name: dotnet-reporting-r02-7c5430927b9ac44856ea1284d1e94f2460b9f27d
+2026-12-03T21:05:23.4593076Z   path: dotnet-careplan-reporting/**/TestResults/*.trx
+evidence/dotnet_reporting_r02_20261204/**

@@ -1,0 +1,8 @@
+2026-12-03T21:00:57.5723524Z ##[group]Run mvn -B test
+2026-12-03T21:01:21.1371276Z 21:01:21.115 [main] ERROR org.testcontainers.dockerclient.DockerClientProviderStrategy -- Could not find a valid Docker environment. Please check configuration. Attempted configurations were:
+2026-12-03T21:01:21.1374805Z 	UnixSocketClientProviderStrategy: failed with exception BadRequestException (Status 400: {"message":"client version 1.32 is too old. Minimum supported API version is 1.40, please upgrade your client to a newer version"}
+2026-12-03T21:01:21.1825838Z [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.966 s <<< FAILURE! -- in com.careplan.api.careplan.CarePlanRepositoryIntegrationTest
+2026-12-03T21:01:21.1830418Z java.lang.IllegalStateException: Could not find a valid Docker environment. Please see logs and check configuration
+2026-12-03T21:01:23.1517692Z [INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.982 s -- in com.careplan.api.careplan.CarePlanControllerTest
+2026-12-03T21:01:23.1993620Z [ERROR]   CarePlanRepositoryIntegrationTest » IllegalState Could not find a valid Docker environment. Please see logs and check configuration
+2026-12-03T21:01:23.1995043Z [ERROR] Tests run: 10, Failures: 0, Errors: 1, Skipped: 0

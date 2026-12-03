@@ -141,6 +141,10 @@ jobs:
       - operator
     env:
       APPDATA: /tmp/careplan-ci-appdata
+      # The existing docker-java client defaults to API 1.32, rejected by current hosted Docker.
+      JAVA_TOOL_OPTIONS: -Dapi.version=1.44
+      # Tests run on the host runner; never mount its Docker socket into a Ryuk container.
+      TESTCONTAINERS_RYUK_DISABLED: "true"
 
     steps:
       - name: Checkout

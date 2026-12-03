@@ -1,0 +1,35 @@
+{
+  "r01_tested_commit": "aede1fd437d40e6c85eea24f13944a92b2452f94",
+  "security_base": "0a57bec8808c8e7b764a2d77b3fd92486237f693",
+  "branch": "codex/careplan-dotnet-reporting-r01-20261204",
+  "authorization": "User explicitly authorized branch publication and remote GitHub Actions verification; no merge to dev and no host Docker socket mounts/privileged workarounds.",
+  "r01_evidence_tree": "67f7300662279cd86791df7489d376f78a5bee74",
+  "reporting_source_tree": "7f2b48d5f3c5eb8b76cce9dc2d83694493646450",
+  "langfuse_worktree_branch_head": "b748976fec6f366d0df3d2ea6404a22cc8be7e40",
+  "root_checkout_head": "685d2b84685756ff8cfbcde3802de1e890dd5489",
+  "root_local_changes": "M .coverage\n M .env.example\n M .github/workflows/ci.yml\n M careplan_mvp/settings.py\n M careplans/debug_trace.py\n M careplans/exception_handler.py\n M careplans/generation_service.py\n M careplans/generator.py\n M careplans/management/commands/generate_careplan_once.py\n M careplans/management/commands/process_careplan_queue.py\n M careplans/models.py\n M careplans/services.py\n M careplans/tasks.py\n M careplans/urls.py\n M careplans/views.py\n M infra/practice/api_gateway.tf\n M requirements.txt\n M static/careplans/app.js\n M tests/conftest.py\n M tests/integration/test_patient_and_errors.py\n M tests/unit/test_errors.py\n M tests/unit/test_generate_careplan_once.py\n?? .worktrees/\n?? careplans/auth.py\n?? careplans/migrations/0003_careplan_owner.py\n?? careplans/observability.py\n?? docs/engineering-notes/security-r02.md\n?? docs/evidence/\n?? docs/observability.md\n?? docs/openapi.yaml\n?? scripts/validate_openapi.py\n?? tests/integration/test_observability.py\n?? tests/security/\n?? tests/unit/test_observability.py",
+  "preserved_results": {
+    "reporting": 50,
+    "django": 77,
+    "frontend_unit": 15,
+    "frontend_e2e": 2,
+    "go_test_and_vet": "passed"
+  },
+  "initial_remote_runs": [
+    {
+      "id": 47201591455,
+      "sha": "aede1fd437d40e6c85eea24f13944a92b2452f94",
+      "workflow": "Operational reporting verification"
+    },
+    {
+      "id": 47201696893,
+      "sha": "7c5430927b9ac44856ea1284d1e94f2460b9f27d",
+      "workflow": "Operational reporting verification"
+    },
+    {
+      "id": 47201696899,
+      "sha": "7c5430927b9ac44856ea1284d1e94f2460b9f27d",
+      "workflow": "CI"
+    }
+  ]
+}
