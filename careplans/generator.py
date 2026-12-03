@@ -1,6 +1,8 @@
 import json
 import logging
 import os
+import time
+from .observability import SafeObservation, extract_gemini_usage, generation_observation
 
 
 GEMINI_MODEL = "gemini-2.5-flash"
@@ -53,7 +55,7 @@ def _validate_care_plan(data: dict) -> dict[str, list[str]]:
     return care_plan
 
 
-def generate_care_plan(payload: dict) -> dict[str, list[str]]:
+def generate_care_plan(payload: dict, *, observation: SafeObservation | None = None) -> dict[str, list[str]]:
     logging.info("generate_care_plan: started")
 
     project = os.environ.get("GCP_PROJECT")
@@ -79,14 +81,17 @@ def generate_care_plan(payload: dict) -> dict[str, list[str]]:
         location=location,
         http_options=HttpOptions(api_version="v1"),
     )
-    response = client.models.generate_content(
+    with generation_observation(observation, model=GEMINI_MODEL) as generation:
+      started = time.monotonic()
+      response = client.models.generate_content(
         model=GEMINI_MODEL,
         contents=prompt,
         config=GenerateContentConfig(
             temperature=0.2,
             response_mime_type="application/json",
         ),
-    )
+      )
+      generation.update(metadata={"outcome":"provider_succeeded", "latency_ms":round((time.monotonic()-started)*1000,3), "provider_model_version":getattr(response,"model_version",None)}, usage_details=extract_gemini_usage(response))
 
     logging.info("generate_care_plan: Gemini response received")
     care_plan = _validate_care_plan(json.loads(response.text))

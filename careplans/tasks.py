@@ -35,7 +35,7 @@ def generate_care_plan_task(self, careplan_id: str) -> str:
     )
 
     try:
-        record = run_care_plan_generation_once(careplan_id)
+        record = run_care_plan_generation_once(careplan_id, automatic_retry=self.request.retries, execution_backend="celery")
     except CarePlan.DoesNotExist:
         logger.error("generate_care_plan_task: care plan not found id=%s", careplan_id)
         return "not_found"
