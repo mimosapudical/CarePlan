@@ -1,0 +1,6 @@
+[
+  [
+    "careplans_careplan_pkey",
+    "CREATE UNIQUE INDEX careplans_careplan_pkey ON public.careplans_careplan USING btree (id)"
+  ]
+]

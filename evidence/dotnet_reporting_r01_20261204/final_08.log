@@ -1,0 +1,15 @@
+
+> careplan-web@1.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 E:/CarePlan/.worktrees/reporting/web
+
+ ✓ tests/schemas.test.ts (8 tests) 26ms
+ ✓ tests/CarePlanStatus.test.tsx (1 test) 84ms
+ ✓ tests/OpsDashboard.test.tsx (6 tests) 438ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  04:41:17
+   Duration  6.04s (transform 417ms, setup 1.74s, collect 1.76s, tests 548ms, environment 7.55s, prepare 960ms)

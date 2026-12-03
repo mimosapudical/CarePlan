@@ -1,0 +1,6 @@
+
+> careplan-web@1.0.0 test:e2e
+> playwright test
+
+'playwright' is not recognized as an internal or external command,
+operable program or batch file.

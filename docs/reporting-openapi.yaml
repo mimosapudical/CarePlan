@@ -1,0 +1,225 @@
+openapi: 3.0.3
+info:
+  title: CarePlan Operational Reporting Integration
+  version: '1.0'
+paths:
+  /api/v1/reports/operations:
+    get:
+      operationId: getOperationalReport
+      summary: Current operational state of a creation-time cohort
+      description: Internal-only aggregate report. from <= created_at < to; window
+        <= 31 days. Current state at query time, not historical state at to. Stale
+        means pending/processing with updated_at strictly before generated_at minus
+        stale_minutes. Manual retry metrics are lifetime attempted manual resubmissions
+        for the cohort, including failed queue submissions, not retries within the
+        interval. Unexpected statuses fail closed with 500. No caching. XML has no
+        default namespace; timestamps are UTC ISO-8601 strings.
+      security:
+      - ReportingKey: []
+      parameters:
+      - name: from
+        in: query
+        required: true
+        description: Explicit RFC3339 timezone required; unknown offset -00:00 is rejected; up to 6 fractional digits.
+          UTC normalization. Inclusive lower boundary.
+        schema:
+          type: string
+          format: date-time
+        example: '2026-12-01T00:00:00Z'
+      - name: to
+        in: query
+        required: true
+        description: Explicit RFC3339 timezone required; unknown offset -00:00 is rejected; up to 6 fractional digits.
+          UTC normalization. Exclusive upper boundary.
+        schema:
+          type: string
+          format: date-time
+        example: '2026-12-02T00:00:00Z'
+      - name: stale_minutes
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1440
+          default: 30
+      responses:
+        '200':
+          description: Aggregate, including zero counters for an empty valid cohort.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalReport'
+              example:
+                schema_version: '1.0'
+                from: '2026-12-01T00:00:00Z'
+                to: '2026-12-02T00:00:00Z'
+                generated_at: '2026-12-02T01:00:00Z'
+                stale_minutes: 30
+                total_jobs: 5
+                pending_jobs: 2
+                processing_jobs: 1
+                completed_jobs: 1
+                failed_jobs: 1
+                stale_jobs: 1
+                jobs_with_manual_retries: 2
+                manual_retry_requests_total: 3
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/OperationalReport'
+        '400':
+          description: Invalid parameters, duplicate or unknown query keys. Errors
+            always use application/json, independent of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+        '401':
+          description: Missing or incorrect internal credential. Errors always use
+            application/json, independent of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+        '405':
+          description: GET required. Errors always use application/json, independent
+            of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+        '406':
+          description: Unsupported Accept representation. Errors always use application/json,
+            independent of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+        '500':
+          description: Unexpected internal error or invalid stored status. Errors
+            always use application/json, independent of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+        '503':
+          description: Database unavailable. Errors always use application/json, independent
+            of Accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportError'
+components:
+  securitySchemes:
+    ReportingKey:
+      type: apiKey
+      in: header
+      name: X-Reporting-Key
+  schemas:
+    OperationalReport:
+      type: object
+      additionalProperties: false
+      required:
+      - schema_version
+      - from
+      - to
+      - generated_at
+      - stale_minutes
+      - total_jobs
+      - pending_jobs
+      - processing_jobs
+      - completed_jobs
+      - failed_jobs
+      - stale_jobs
+      - jobs_with_manual_retries
+      - manual_retry_requests_total
+      properties:
+        schema_version:
+          type: string
+          enum:
+          - '1.0'
+          xml:
+            name: schema_version
+        from:
+          type: string
+          format: date-time
+          xml:
+            name: from
+        to:
+          type: string
+          format: date-time
+          xml:
+            name: to
+        generated_at:
+          type: string
+          format: date-time
+          xml:
+            name: generated_at
+        stale_minutes:
+          type: integer
+          minimum: 1
+          format: int32
+          maximum: 1440
+          xml:
+            name: stale_minutes
+        total_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: total_jobs
+        pending_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: pending_jobs
+        processing_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: processing_jobs
+        completed_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: completed_jobs
+        failed_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: failed_jobs
+        stale_jobs:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: stale_jobs
+        jobs_with_manual_retries:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: jobs_with_manual_retries
+        manual_retry_requests_total:
+          type: integer
+          minimum: 0
+          format: int64
+          xml:
+            name: manual_retry_requests_total
+      xml:
+        name: operational_report
+    ReportError:
+      type: object
+      required:
+      - code
+      - status
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        status:
+          type: integer

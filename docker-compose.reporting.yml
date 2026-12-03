@@ -1,0 +1,14 @@
+# Explicit override keeps the default Compose environment and dependency graph unchanged.
+services:
+  dotnet-careplan-reporting:
+    profiles: [reporting]
+    build:
+      context: ./dotnet-careplan-reporting
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      Reporting__ConnectionString: ${REPORTING_CONNECTION_STRING:-}
+      Reporting__ApiKey: ${REPORTING_API_KEY:-}
+    depends_on:
+      - postgres
+    restart: on-failure:3

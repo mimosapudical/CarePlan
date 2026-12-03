@@ -14,3 +14,12 @@ web/playwright-report/
 web/test-results/
 web/.env.local
 web/*.tsbuildinfo
+
+dotnet-careplan-reporting/**/bin/
+dotnet-careplan-reporting/**/obj/
+dotnet-careplan-reporting/**/TestResults/
+test.sqlite3
+.worktrees/
+
+spring-careplan-api/target/
+evidence/dotnet_reporting_r01_20261204/final_commit.json

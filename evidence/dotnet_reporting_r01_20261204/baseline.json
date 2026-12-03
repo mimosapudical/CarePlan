@@ -1,0 +1,184 @@
+{
+  "base": "0a57bec8808c8e7b764a2d77b3fd92486237f693",
+  "database": "disposable SQLite fallback; PostgreSQL baseline still required",
+  "results": [
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "check"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 5.57,
+      "log": "baseline_00.log"
+    },
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "makemigrations",
+        "--check"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 5.78,
+      "log": "baseline_01.log"
+    },
+    {
+      "command": [
+        "python",
+        "scripts/validate_openapi.py"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 3.01,
+      "log": "baseline_02.log"
+    },
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "migrate",
+        "--noinput"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 5.54,
+      "log": "baseline_03.log"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "cwd": "",
+      "exit_code": 1,
+      "seconds": 27.02,
+      "log": "baseline_04.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "ci"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 89.47,
+      "log": "baseline_05.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "lint"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 2.45,
+      "log": "baseline_06.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 2.37,
+      "log": "baseline_07.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "test"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 2.31,
+      "log": "baseline_08.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 2.32,
+      "log": "baseline_09.log"
+    },
+    {
+      "command": [
+        "npx.cmd",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 78.8,
+      "log": "baseline_10.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:e2e"
+      ],
+      "cwd": "web",
+      "exit_code": 1,
+      "seconds": 2.83,
+      "log": "baseline_11.log"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "cwd": "operator",
+      "exit_code": 127,
+      "seconds": 0.04,
+      "log": "baseline_12.log"
+    },
+    {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "cwd": "operator",
+      "exit_code": 127,
+      "seconds": 0.05,
+      "log": "baseline_13.log"
+    },
+    {
+      "command": [
+        "mvn",
+        "-B",
+        "test"
+      ],
+      "cwd": "spring-careplan-api",
+      "exit_code": 127,
+      "seconds": 0.04,
+      "log": "baseline_14.log"
+    },
+    {
+      "command": [
+        "mvn",
+        "-B",
+        "package"
+      ],
+      "cwd": "spring-careplan-api",
+      "exit_code": 127,
+      "seconds": 0.04,
+      "log": "baseline_15.log"
+    }
+  ]
+}

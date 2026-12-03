@@ -1,0 +1,156 @@
+.............................................F.......................... [ 93%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+_________________ test_concurrent_retry_cannot_enqueue_twice __________________
+
+self = <django.db.backends.utils.CursorWrapper object at 0x000002017DD591C0>
+sql = 'UPDATE "careplans_careplan" SET "status" = %s, "history" = %s, "error" = NULL, "queued_at" = %s, "manual_retry_count" = %s, "last_manual_retry_at" = %s, "updated_at" = %s WHERE "careplans_careplan"."id" = %s'
+params = ('pending', '["failed", "pending"]', '2026-12-03 20:20:51.083214', 1, '2026-12-03 20:20:51.083214', '2026-12-03 20:20:51.083214', ...)
+ignored_wrapper_args = (False, {'connection': <DatabaseWrapper vendor='sqlite' alias='default'>, 'cursor': <django.db.backends.utils.CursorWrapper object at 0x000002017DD591C0>})
+
+    def _execute(self, sql, params, *ignored_wrapper_args):
+        # Raise a warning during app initialization (stored_app_configs is only
+        # ever set during testing).
+        if not apps.ready and not apps.stored_app_configs:
+            warnings.warn(self.APPS_NOT_READY_WARNING_MSG, category=RuntimeWarning)
+        self.db.validate_no_broken_transaction()
+        with self.db.wrap_database_errors:
+            if params is None:
+                # params default might be backend specific.
+                return self.cursor.execute(sql)
+            else:
+>               return self.cursor.execute(sql, params)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+D:\Python\Lib\site-packages\django\db\backends\utils.py:105:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <django.db.backends.sqlite3.base.SQLiteCursorWrapper object at 0x000002017CCC74A0>
+query = 'UPDATE "careplans_careplan" SET "status" = ?, "history" = ?, "error" = NULL, "queued_at" = ?, "manual_retry_count" = ?, "last_manual_retry_at" = ?, "updated_at" = ? WHERE "careplans_careplan"."id" = ?'
+params = ('pending', '["failed", "pending"]', '2026-12-03 20:20:51.083214', 1, '2026-12-03 20:20:51.083214', '2026-12-03 20:20:51.083214', ...)
+
+    def execute(self, query, params=None):
+        if params is None:
+            return super().execute(query)
+        # Extract names if params is a mapping, i.e. "pyformat" style is used.
+        param_names = list(params) if isinstance(params, Mapping) else None
+        query = self.convert_query(query, param_names=param_names)
+>       return super().execute(query, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       sqlite3.OperationalError: database table is locked: careplans_careplan
+
+D:\Python\Lib\site-packages\django\db\backends\sqlite3\base.py:360: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.django_db(transaction=True)
+    def test_concurrent_retry_cannot_enqueue_twice():
+        record = CarePlan.objects.create(status="failed", history=["failed"])
+        backend = MagicMock()
+        barrier = Barrier(2)
+
+        def attempt_retry():
+            close_old_connections()
+            try:
+                barrier.wait(timeout=10)
+                try:
+                    _, queued = retry_failed_care_plan(record.id)
+                    return queued
+                except BlockError:
+                    return False
+            finally:
+                close_old_connections()
+
+        with patch("careplans.services.get_execution_backend", return_value=backend):
+            with ThreadPoolExecutor(max_workers=2) as executor:
+>               results = list(executor.map(lambda _: attempt_retry(), range(2)))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_ops_careplans.py:105:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\Python\Lib\concurrent\futures\_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\concurrent\futures\_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+D:\Python\Lib\concurrent\futures\thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\integration\test_ops_careplans.py:105: in <lambda>
+    results = list(executor.map(lambda _: attempt_retry(), range(2)))
+                                          ^^^^^^^^^^^^^^^
+tests\integration\test_ops_careplans.py:96: in attempt_retry
+    _, queued = retry_failed_care_plan(record.id)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+careplans\services.py:261: in retry_failed_care_plan
+    record.save(update_fields=[
+D:\Python\Lib\site-packages\django\db\models\base.py:902: in save
+    self.save_base(
+D:\Python\Lib\site-packages\django\db\models\base.py:1008: in save_base
+    updated = self._save_table(
+D:\Python\Lib\site-packages\django\db\models\base.py:1138: in _save_table
+    updated = self._do_update(
+D:\Python\Lib\site-packages\django\db\models\base.py:1203: in _do_update
+    return filtered._update(values) > 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\site-packages\django\db\models\query.py:1288: in _update
+    return query.get_compiler(self.db).execute_sql(ROW_COUNT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\site-packages\django\db\models\sql\compiler.py:2060: in execute_sql
+    row_count = super().execute_sql(result_type)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\site-packages\django\db\models\sql\compiler.py:1623: in execute_sql
+    cursor.execute(sql, params)
+D:\Python\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+D:\Python\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Python\Lib\site-packages\django\db\utils.py:91: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+D:\Python\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <django.db.backends.sqlite3.base.SQLiteCursorWrapper object at 0x000002017CCC74A0>
+query = 'UPDATE "careplans_careplan" SET "status" = ?, "history" = ?, "error" = NULL, "queued_at" = ?, "manual_retry_count" = ?, "last_manual_retry_at" = ?, "updated_at" = ? WHERE "careplans_careplan"."id" = ?'
+params = ('pending', '["failed", "pending"]', '2026-12-03 20:20:51.083214', 1, '2026-12-03 20:20:51.083214', '2026-12-03 20:20:51.083214', ...)
+
+    def execute(self, query, params=None):
+        if params is None:
+            return super().execute(query)
+        # Extract names if params is a mapping, i.e. "pyformat" style is used.
+        param_names = list(params) if isinstance(params, Mapping) else None
+        query = self.convert_query(query, param_names=param_names)
+>       return super().execute(query, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       django.db.utils.OperationalError: database table is locked: careplans_careplan
+
+D:\Python\Lib\site-packages\django\db\backends\sqlite3\base.py:360: OperationalError
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.6-final-0 _______________
+
+Name                              Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------
+careplans\exception_handler.py       29      1     10      1    95%   24
+careplans\exceptions.py              32      1      2      1    94%   30
+careplans\execution.py               59      6     10      2    88%   21, 46-49, 69, 77
+careplans\generation_service.py      30      0      2      1    97%   13->15
+-----------------------------------------------------------------------------
+TOTAL                               429      8     84      5    97%
+
+6 files skipped due to complete coverage.
+Required test coverage of 90% reached. Total coverage: 97.47%
+=========================== short test summary info ===========================
+FAILED tests/integration/test_ops_careplans.py::test_concurrent_retry_cannot_enqueue_twice - django.db.utils.OperationalError: database table is locked: careplans_careplan
+1 failed, 76 passed in 12.71s

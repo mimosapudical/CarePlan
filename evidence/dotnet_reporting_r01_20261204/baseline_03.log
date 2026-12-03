@@ -1,0 +1,6 @@
+Operations to perform:
+  Apply all migrations: careplans
+Running migrations:
+  Applying careplans.0001_initial... OK
+  Applying careplans.0002_provider_patient_order... OK
+  Applying careplans.0003_careplan_manual_retry_fields... OK

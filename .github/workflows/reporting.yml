@@ -1,0 +1,86 @@
+name: Operational reporting verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'dotnet-careplan-reporting/**'
+      - 'scripts/*reporting*'
+      - 'docs/reporting*'
+      - 'docker-compose.reporting.yml'
+      - '.github/workflows/reporting.yml'
+  push:
+    branches: ['codex/careplan-dotnet-reporting-r01-20261204']
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-careplan-reporting:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: careplan
+          POSTGRES_PASSWORD: disposable-ci-owner
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d careplan"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_DB: careplan
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: disposable-ci-owner
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: '5432'
+      PGPASSWORD: disposable-ci-owner
+      CAREPLAN_REPORTING_DISPOSABLE: '1'
+      REPORTING_EVIDENCE_DIR: ${{ github.workspace }}/evidence/dotnet_reporting_r01_20261204
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: dotnet-careplan-reporting/global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python dependencies
+        run: pip install -r requirements.txt
+      - name: Authoritative schema and reporting login
+        run: |
+          python manage.py migrate --noinput
+          REPORTING_DB_PASSWORD=$(python -c 'import secrets; print(secrets.token_hex(24))')
+          echo "::add-mask::$REPORTING_DB_PASSWORD"
+          export REPORTING_DB_PASSWORD
+          psql -h localhost -U postgres -d careplan -f scripts/bootstrap_reporting_role.sql
+          psql -h localhost -U postgres -d careplan -f scripts/bootstrap_reporting_role.sql
+          echo "REPORTING_TEST_CONNECTION=Host=localhost;Database=careplan;Username=careplan_reporting;Password=$REPORTING_DB_PASSWORD" >> "$GITHUB_ENV"
+          echo 'REPORTING_TEST_ADMIN_CONNECTION=Host=localhost;Database=careplan;Username=postgres;Password=disposable-ci-owner' >> "$GITHUB_ENV"
+          python scripts/reporting_fixture.py
+      - name: Independent contracts
+        run: |
+          python scripts/validate_openapi.py
+          python scripts/validate_reporting_openapi.py
+      - name: Locked restore, Release build, unit and PostgreSQL tests
+        working-directory: dotnet-careplan-reporting
+        run: |
+          dotnet --info
+          dotnet restore --locked-mode
+          dotnet build --no-restore -c Release
+          dotnet test --no-build -c Release --logger 'trx;LogFileName=reporting.trx'
+      - name: Build container and full-stack smoke
+        run: python scripts/smoke_dotnet_reporting_r01.py
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-reporting-${{ github.sha }}
+          path: |
+            dotnet-careplan-reporting/**/TestResults/*.trx
+            evidence/dotnet_reporting_r01_20261204/aggregate_query.sql
+            evidence/dotnet_reporting_r01_20261204/smoke_results.json
+            evidence/dotnet_reporting_r01_20261204/privilege_checks.json
+            evidence/dotnet_reporting_r01_20261204/report_example.*
+            evidence/dotnet_reporting_r01_20261204/reporting_logs.txt
+            evidence/dotnet_reporting_r01_20261204/docker_failure.log

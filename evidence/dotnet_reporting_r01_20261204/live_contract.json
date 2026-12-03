@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "openapi_schema_validation": true,
+  "json_xml_semantic_parity_excluding_live_clock": true,
+  "invalid_parameters": 400,
+  "unsupported_accept": 406,
+  "source": "Running Release application with real PostgreSQL restricted login"
+}

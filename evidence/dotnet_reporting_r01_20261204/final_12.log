@@ -1,0 +1,3 @@
+?   	careplan.example.io/operator	[no test files]
+?   	careplan.example.io/operator/api/v1alpha1	[no test files]
+ok  	careplan.example.io/operator/controllers	0.297s

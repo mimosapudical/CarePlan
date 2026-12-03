@@ -1,0 +1,54 @@
+{
+  "sdk": "10.0.404",
+  "runtime": "10.0.15",
+  "ef_core": "10.0.15",
+  "npgsql_ef_provider": "10.0.4",
+  "base_commit": "0a57bec8808c8e7b764a2d77b3fd92486237f693",
+  "base_rationale": "Security branch descends from dev 198c13e and adds three security commits; the unrelated dirty root dev/Langfuse work is untouched in a separate worktree.",
+  "original_dev_commit": "198c13e9e218d7cb607ca11ff57c499140054d0b",
+  "initial_local_commit": "685d2b84685756ff8cfbcde3802de1e890dd5489",
+  "langfuse_local_work_detected": true,
+  "instructions": "No AGENTS.md existed in the selected base; Next generated web/AGENTS.md during browser tests, read and removed as a generated artifact.",
+  "summary_tool": "Requested running-summary tool was not exposed in this session.",
+  "role_bootstrap": {
+    "exit_code": 0,
+    "idempotent_second_run_exit_code": 0
+  },
+  "ci": {
+    "status": "not_run",
+    "published": false
+  },
+  "spring_regression": {
+    "mvn_test_exit_code": 1,
+    "mvn_package_exit_code": 1,
+    "tests": 10,
+    "errors": 10,
+    "cause": "Local container Mockito agent attachment fails; Testcontainers cannot access Docker. Automatic approval review rejected mounting the host Docker socket with host networking."
+  },
+  "frontend_dependency_install": {
+    "command": "npm ci --cache E:/CarePlan/.tools/npm-cache",
+    "exit_code": 0
+  },
+  "baseline_postgresql": {
+    "migrations_exit_code": 0,
+    "pytest_exit_code": 0,
+    "passed": 77,
+    "coverage_percent": 97.47
+  },
+  "go_baseline": {
+    "go_test_exit_code": 0,
+    "go_vet_final_exit_code": 0
+  },
+  "smoke": {
+    "status": "failed_before_service_start",
+    "cause": "Local BuildKit SDK runtimeconfig mmap error 22 / exit 147; WSL Docker bus errors and limited system-drive space",
+    "cleanup": true
+  },
+  "completion_level": "INTEGRATION_VERIFIED",
+  "decision": "NO_GO",
+  "independent_live_contract": {
+    "exit_code": 0,
+    "success": true
+  },
+  "versions_verified_against_official_sources": true
+}

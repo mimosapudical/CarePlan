@@ -1,0 +1,230 @@
+{
+  "database": "Real PostgreSQL 16 with Django schema; restricted login for reporting",
+  "results": [
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "check"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 4.21,
+      "log": "final_00.log"
+    },
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "makemigrations",
+        "--check"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 4.32,
+      "log": "final_01.log"
+    },
+    {
+      "command": [
+        "python",
+        "scripts/validate_openapi.py"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 2.75,
+      "log": "final_02.log"
+    },
+    {
+      "command": [
+        "python",
+        "scripts/validate_reporting_openapi.py"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 2.83,
+      "log": "final_03.log"
+    },
+    {
+      "command": [
+        "python",
+        "manage.py",
+        "migrate",
+        "--noinput"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 4.34,
+      "log": "final_04.log"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "cwd": "",
+      "exit_code": 0,
+      "seconds": 16.24,
+      "log": "final_05.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "lint"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 21.6,
+      "log": "final_06.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 8.29,
+      "log": "final_07.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "test"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 9.42,
+      "log": "final_08.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 26.56,
+      "log": "final_09.log"
+    },
+    {
+      "command": [
+        "npx.cmd",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 49.58,
+      "log": "final_10.log"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:e2e"
+      ],
+      "cwd": "web",
+      "exit_code": 0,
+      "seconds": 40.3,
+      "log": "final_11.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/go/bin/go.exe",
+        "test",
+        "./..."
+      ],
+      "cwd": "operator",
+      "exit_code": 0,
+      "seconds": 10.84,
+      "log": "final_12.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/go/bin/go.exe",
+        "vet",
+        "./..."
+      ],
+      "cwd": "operator",
+      "exit_code": 0,
+      "seconds": 2.91,
+      "log": "final_13.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/dotnet/dotnet.exe",
+        "--info"
+      ],
+      "cwd": "dotnet-careplan-reporting",
+      "exit_code": 0,
+      "seconds": 1.09,
+      "log": "final_14.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/dotnet/dotnet.exe",
+        "restore",
+        "--locked-mode"
+      ],
+      "cwd": "dotnet-careplan-reporting",
+      "exit_code": 0,
+      "seconds": 3.86,
+      "log": "final_15.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/dotnet/dotnet.exe",
+        "build",
+        "--no-restore",
+        "-c",
+        "Release",
+        "-m:1"
+      ],
+      "cwd": "dotnet-careplan-reporting",
+      "exit_code": 0,
+      "seconds": 14.32,
+      "log": "final_16.log"
+    },
+    {
+      "command": [
+        "E:/CarePlan/.tools/dotnet/dotnet.exe",
+        "test",
+        "--no-build",
+        "-c",
+        "Release",
+        "--logger",
+        "trx;LogFileName=final.trx"
+      ],
+      "cwd": "dotnet-careplan-reporting",
+      "exit_code": 0,
+      "seconds": 15.59,
+      "log": "final_17.log"
+    }
+  ],
+  "counts": {
+    "dotnet": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "postgresql_cases": 15
+    },
+    "django": {
+      "passed": 77,
+      "failed": 0,
+      "coverage_percent": 97.47
+    },
+    "frontend_unit": {
+      "passed": 15
+    },
+    "frontend_e2e": {
+      "passed": 2
+    }
+  }
+}

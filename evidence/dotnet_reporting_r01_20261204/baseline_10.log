@@ -1,0 +1,10 @@
+npm error code ENOTFOUND
+npm error syscall getaddrinfo
+npm error errno ENOTFOUND
+npm error network request to https://registry.npmjs.org/playwright failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the
+npm error network 'proxy' config is set properly.  See: 'npm help config'
+npm error A complete log of this run can be found in: C:\Users\mpudi\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{f497a8f6-5265-4cb4-b0ff-adc0ea7602d1}\npm-cache\_logs\2026-12-03T20_22_37_542Z-debug-0.log

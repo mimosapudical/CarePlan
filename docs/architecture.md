@@ -69,6 +69,10 @@ Kubernetes does not replace Celery. It is an alternate execution adapter for Kub
 4. Worker / controller / generate Lambda processes the job, updates status through processing -> completed (or failed).
 5. Client polls status (`/api/care-plans/<id>/status/` locally, or `GET /orders/{id}` on the practice API) until terminal state.
 
+## Optional operational reporting integration
+
+An internal enterprise consumer can call the optional ASP.NET Core service at `GET /api/v1/reports/operations` for a bounded creation-time cohort report in JSON or XML. EF Core aggregates in PostgreSQL through a dedicated login with SELECT on only status, created_at, updated_at and manual_retry_count. It maps no patient data and owns no migrations or writes. Django remains the business writer; Spring retains individual detail/status/ops reads. Existing applications never depend on reporting readiness. See [reporting-integration.md](reporting-integration.md) and [ADR 0002](adr/0002-operational-reporting.md).
+
 ## Shared domain
 
 Application packages under `careplans/` (models, services, generation, adapters, LLM abstraction) are intended to be reused across runtimes. Thin handlers under `runtimes/aws/` adapt AWS events to that domain. The execution backend boundary keeps runtime-specific submission out of the business service.
