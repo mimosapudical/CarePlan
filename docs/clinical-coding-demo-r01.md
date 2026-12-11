@@ -55,3 +55,23 @@ logging review, clinician-reviewed independent dataset, terminology versioning,
 calibration/coverage evaluation, persistence with concurrency control, and
 full backend/browser regression testing. No production readiness or HIPAA
 compliance is claimed.
+
+## Offline browser interface
+
+```sh
+python -m careplans.clinical_review_demo /tmp/clinical-review.html
+python -m pytest -q tests/unit/test_clinical_coding_demo.py tests/unit/test_clinical_review_demo.py
+```
+
+Open the exported HTML in a browser. It includes 20 synthetic scenarios and
+precomputed permitted reviewer decisions from the same Python audit. Select
+a case, inspect spans, accept/reject/defer/correct, and export a JSON review.
+No server, external resources, real patient data, or browser storage is used.
+
+Local focused verification: 24 tests passed, 98% combined coverage for the two
+new modules (rounded). Chromium/Playwright smoke using set_content on the
+generated HTML verified rejection, missing-code correction, JSON download,
+selection reset and supported acceptance. Local file navigation was blocked by
+the execution environment. Full repository Django/Next/Spring/Go CI and
+live pipeline integration have not been verified. Existing application files
+were intentionally left unchanged.
