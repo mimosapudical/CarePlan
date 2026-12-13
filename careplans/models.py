@@ -61,3 +61,24 @@ class CarePlan(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+class WorkflowMeasurement(models.Model):
+    """Optional, replaceable human-time observation; never changes job state."""
+    care_plan = models.OneToOneField(CarePlan, on_delete=models.CASCADE, related_name="measurement")
+    baseline_seconds = models.PositiveIntegerField(null=True, blank=True)
+    review_seconds = models.PositiveIntegerField(null=True, blank=True)
+    correction_seconds = models.PositiveIntegerField(null=True, blank=True)
+    comparable = models.BooleanField(default=False)
+    synthetic = models.BooleanField(default=False)
+    reviewed_generation_id = models.PositiveBigIntegerField(null=True, blank=True)
+    disposition = models.CharField(max_length=32, null=True, blank=True, choices=[
+        ("accepted", "Accepted"), ("accepted_with_corrections", "Accepted with corrections"),
+        ("rejected", "Rejected"),
+    ])
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class GenerationTiming(models.Model):
+    """One observation per invocation, including failures; no retry ownership."""
+    care_plan = models.ForeignKey(CarePlan, on_delete=models.CASCADE, related_name="generation_timings")
+    started_at = models.DateTimeField()
+    elapsed_seconds = models.FloatField(null=True)

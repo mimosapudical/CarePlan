@@ -63,3 +63,7 @@ Avoid nested retries between the controller, the `Job`, and application code. Ce
 - Remote Terraform state and environment separation
 - Unify Django and AWS API Gateway contracts where it makes sense; the Django contract is explicit and CI-protected, but cross-runtime contract unification remains future work
 - Observability on the cloud path beyond local logging
+
+## Workflow measurement limits
+
+Observations are optional, manually supplied, and replace previous values rather than forming a clinical audit log. Final disposition is a reviewer signal, not an independent quality score. Missing data stays unknown; synthetic observations never enter non-synthetic dashboard aggregates. Runtime instrumentation measures active generator calls without changing runtime-specific retry ownership. No token/cost estimator is inferred from time. See [definitions and verification](workflow-value-measurement-20261214-r01.md).

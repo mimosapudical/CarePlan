@@ -78,3 +78,7 @@ Application packages under `careplans/` (models, services, generation, adapters,
 - [deployment.md](deployment.md) - how to run each shape
 - [tradeoffs.md](tradeoffs.md) - why async, Celery, Terraform, Kubernetes
 - [engineering-notes/day15.md](engineering-notes/day15.md) - IaC notes from Day 15
+
+## Optional workflow observations
+
+`WorkflowMeasurement` is a replaceable one-to-one observation linked to an existing `CarePlan`; `GenerationTiming` records each actual shared-generator invocation. Measurement writes lock the parent job but never update its status, history, queue timestamps or retry counts. Existing detail/status/ops contracts and the Spring read slice remain unchanged. New operations-only Django endpoints are proxied and validated through the existing Next.js/Zod boundary. See [metric definitions](workflow-value-measurement-20261214-r01.md).

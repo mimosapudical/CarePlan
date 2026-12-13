@@ -167,6 +167,10 @@ curl "http://localhost:8000/api/ops/care-plans/?status=completed&stale_minutes=3
 curl "http://localhost:8080/api/v1/ops/careplans?status=completed&stale_minutes=30"
 ```
 
+## Workflow value measurement
+
+The existing `/ops` dashboard supports optional human baseline, review and correction measurements, final review disposition, and separate machine runtime. See [metric definitions and reproduction commands](docs/workflow-value-measurement-20261214-r01.md). Synthetic observations are explicitly labeled and excluded from non-synthetic aggregates.
+
 ## API
 
 - `POST /api/care-plans/`

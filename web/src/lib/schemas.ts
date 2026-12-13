@@ -50,3 +50,19 @@ export type CreateCarePlanInput = z.infer<typeof CreateCarePlanInputSchema>;
 export type CreateCarePlanResponse = z.infer<typeof CreateCarePlanResponseSchema>;
 export type CarePlanDetail = z.infer<typeof CarePlanDetailSchema>;
 export type CarePlanStatusResponse = z.infer<typeof CarePlanStatusResponseSchema>;
+
+
+const SecondsSchema = z.number().int().min(0).max(2147483647).nullable();
+export const WorkflowMeasurementInputSchema = z.object({
+  baseline_seconds: SecondsSchema, review_seconds: SecondsSchema, correction_seconds: SecondsSchema,
+  comparable: z.boolean(), synthetic: z.boolean(),
+  disposition: z.enum(["accepted", "accepted_with_corrections", "rejected"]).nullable(),
+}).strict();
+export const WorkflowMeasurementRowSchema = z.object({
+  id: z.string().uuid(), status: CarePlanStatusSchema,
+  measurement: WorkflowMeasurementInputSchema.nullable(),
+  generation_elapsed_seconds: z.number().nonnegative().nullable(),
+  net_human_seconds_saved: z.number().int().nullable(),
+}).strict();
+export const WorkflowMeasurementListSchema = z.object({results: z.array(WorkflowMeasurementRowSchema)}).strict();
+export type WorkflowMeasurementRow = z.infer<typeof WorkflowMeasurementRowSchema>;

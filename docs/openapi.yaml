@@ -111,6 +111,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/NotFoundResponse"
+  /api/ops/measurements/:
+    get:
+      operationId: getWorkflowMeasurements
+      summary: List workflow observations, one row per job; no patient payload
+      responses:
+        '200':
+          description: Workflow measurements
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMeasurementList'
+        '405':
+          description: Method not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MethodNotAllowedResponse'
+  /api/ops/care-plans/{plan_id}/measurement/:
+    parameters:
+    - $ref: '#/components/parameters/PlanId'
+    put:
+      operationId: putWorkflowMeasurement
+      summary: Replace optional human measurement, without updating job state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowMeasurementInput'
+      responses:
+        '200':
+          description: Saved observation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowMeasurementRow'
+        '400':
+          description: Invalid values or generation not completed for final review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeasurementError'
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+        '405':
+          description: Method not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MethodNotAllowedResponse'
 components:
   parameters:
     PlanId:
@@ -282,3 +336,88 @@ components:
           type: string
           enum:
             - method not allowed
+
+    WorkflowMeasurementInput:
+      type: object
+      additionalProperties: false
+      required: &id002
+      - baseline_seconds
+      - review_seconds
+      - correction_seconds
+      - comparable
+      - synthetic
+      - disposition
+      properties: &id001
+        baseline_seconds:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          nullable: true
+        review_seconds:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          nullable: true
+        correction_seconds:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          nullable: true
+        comparable:
+          type: boolean
+        synthetic:
+          type: boolean
+        disposition:
+          type: string
+          enum:
+          - accepted
+          - accepted_with_corrections
+          - rejected
+          - null
+          nullable: true
+    WorkflowMeasurementRow:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - status
+      - measurement
+      - generation_elapsed_seconds
+      - net_human_seconds_saved
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/CarePlanStatus'
+        measurement:
+          type: object
+          nullable: true
+          properties: *id001
+          required: *id002
+          additionalProperties: false
+        generation_elapsed_seconds:
+          type: number
+          minimum: 0
+          nullable: true
+        net_human_seconds_saved:
+          type: integer
+          nullable: true
+    WorkflowMeasurementList:
+      type: object
+      required:
+      - results
+      additionalProperties: false
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowMeasurementRow'
+    MeasurementError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+      additionalProperties: false

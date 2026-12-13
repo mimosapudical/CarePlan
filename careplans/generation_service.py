@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import logging
+from time import monotonic
+
+from django.utils import timezone
 
 from .generator import generate_care_plan
-from .models import CarePlan
+from .models import CarePlan, GenerationTiming
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,8 @@ def run_care_plan_generation_once(careplan_id: str) -> CarePlan:
     record.save(update_fields=["status", "history", "error", "updated_at"])
     logger.info("run_care_plan_generation_once: processing careplan_id=%s", careplan_id)
 
+    timing = GenerationTiming.objects.create(care_plan=record, started_at=timezone.now())
+    started = monotonic()
     try:
         care_plan = generate_care_plan(record.payload)
     except Exception as exc:
@@ -34,6 +39,9 @@ def run_care_plan_generation_once(careplan_id: str) -> CarePlan:
         record.error = str(exc)
         record.save(update_fields=["error", "updated_at"])
         raise
+    finally:
+        timing.elapsed_seconds = max(0, monotonic() - started)
+        timing.save(update_fields=["elapsed_seconds"])
 
     _append_status(record, CarePlan.STATUS_COMPLETED)
     record.care_plan = care_plan

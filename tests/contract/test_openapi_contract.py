@@ -50,6 +50,7 @@ def test_expected_public_api_paths_exist(openapi_document):
         "/api/care-plans/{plan_id}/",
     }
 
+    expected_paths.update({"/api/ops/measurements/", "/api/ops/care-plans/{plan_id}/measurement/"})
     assert set(openapi_document["paths"].keys()) == expected_paths
 
 

@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OpsDashboard } from "@/components/OpsDashboard";
 
+vi.mock("@/components/WorkflowMeasurement", () => ({ WorkflowMeasurement: () => null }));
+
 const id = "123e4567-e89b-12d3-a456-426614174000";
 const record = (status: "failed" | "processing" | "completed" | "pending") => ({
   id,

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkflowMeasurement } from "./WorkflowMeasurement";
 import { useCallback, useEffect, useState } from "react";
 import { OpsCarePlanListResponseSchema, OpsRetryResponseSchema, type OpsCarePlan } from "@/lib/schemas";
 
@@ -127,6 +128,7 @@ export function OpsDashboard() {
           ))}
         </div>
       </section>
+      <WorkflowMeasurement revision={records.map(record => `${record.id}:${record.status}:${record.manual_retry_count}`).join("|")} />
     </main>
   );
 }

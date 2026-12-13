@@ -1,5 +1,6 @@
 import logging
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
@@ -8,6 +9,7 @@ from . import serializers, services
 from .debug_trace import debug_break
 from .exceptions import BlockError
 from .models import CarePlan
+from .measurements import measurement_rows, save_measurement, validate_measurement
 
 
 def index(request):
@@ -121,3 +123,22 @@ def retry_care_plan(request, plan_id):
     if not queued:
         return JsonResponse({"error": "Care-plan retry could not be queued"}, status=503)
     return JsonResponse(serializers.ops_record_to_dict(record), status=202)
+
+
+def get_workflow_measurements(request):
+    if request.method != "GET":
+        return JsonResponse({"error": "method not allowed"}, status=405)
+    return JsonResponse({"results": measurement_rows()})
+
+
+@csrf_exempt
+def put_workflow_measurement(request, plan_id):
+    if request.method != "PUT":
+        return JsonResponse({"error": "method not allowed"}, status=405)
+    try:
+        data = validate_measurement(serializers.parse_payload(request))
+        return JsonResponse(save_measurement(plan_id, data))
+    except (CarePlan.DoesNotExist, DjangoValidationError):
+        return JsonResponse({"error": "not found"}, status=404)
+    except (ValueError, UnicodeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
